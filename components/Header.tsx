@@ -86,7 +86,7 @@ export default function Header() {
       {/* Mobile Backdrop Overlay */}
       <div 
         className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden ${
-            isMounted ? 'transition-opacity duration-300' : ''
+            isMounted ? 'transition-[opacity,visibility] duration-300 ease-out' : ''
         } ${
             isOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
         }`}
@@ -98,9 +98,11 @@ export default function Header() {
         className={`fixed top-0 left-0 w-full z-50 ${
             isMounted ? 'transition-[background-color,box-shadow,padding] duration-300' : ''
         } ${
+            scrolled || !isHomePage ? 'py-3' : 'py-4'
+        } ${
             scrolled || isOpen || !isHomePage
-              ? 'bg-white shadow-md py-3' 
-              : 'bg-white/95 backdrop-blur-sm shadow-sm py-4'
+              ? 'bg-white shadow-md' 
+              : 'bg-white/95 backdrop-blur-sm shadow-sm'
         }`}
       >
         <div className="container mx-auto px-3 sm:px-4 flex justify-between items-center gap-2 sm:gap-4 relative z-50">
@@ -252,95 +254,110 @@ export default function Header() {
 
         {/* Mobile Navigation Dropdown */}
         <div 
-          className={`lg:hidden absolute top-full left-0 w-full bg-dark text-white shadow-2xl origin-top overflow-hidden border-t border-white/10 ${
-            isMounted ? 'transition-[max-height,opacity,visibility] duration-300' : ''
+          className={`lg:hidden absolute top-full left-0 w-full grid ${
+            isMounted ? 'transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]' : ''
           } ${
-            isOpen ? 'max-h-[85vh] opacity-100 visible' : 'max-h-0 opacity-0 invisible pointer-events-none'
+            isOpen ? 'grid-rows-[1fr] opacity-100 visible' : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none'
           }`}
         >
-          <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/50 to-transparent" aria-hidden="true" />
-          <nav className="container mx-auto px-4 py-2.5 max-h-[80vh] overflow-y-auto" aria-label="Mobile Navigation">
-            <ul className="flex flex-col divide-y divide-white/10">
-              {NAV_ITEMS.map((item) => {
-                 // Handle Services Dropdown for Mobile
-                 if (item.label === 'Services') {
-                   return (
-                     <li key={item.label} className="py-0.5">
-                       <button
-                         type="button"
-                         onClick={() => setMobileServicesExpanded(!mobileServicesExpanded)}
-                         className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
-                           isServicesActive || mobileServicesExpanded
-                             ? 'text-secondary font-semibold bg-white/[0.04]'
-                             : 'text-gray-100 hover:bg-white/5 hover:text-white'
-                         }`}
-                         aria-expanded={mobileServicesExpanded}
-                       >
-                         <span>{item.label}</span>
-                         <ChevronDown size={16} className={`transition-transform duration-200 ${mobileServicesExpanded ? 'rotate-180 text-secondary' : 'text-gray-400'}`} />
-                       </button>
+          <div className="min-h-0 overflow-hidden bg-dark text-white shadow-2xl border-t border-white/10">
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/50 to-transparent" aria-hidden="true" />
+            <nav
+              className={`container mx-auto px-4 py-2.5 max-h-[80vh] overflow-y-auto ${
+                isMounted ? 'transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]' : ''
+              } ${
+                isOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+              }`}
+              aria-label="Mobile Navigation"
+            >
+              <ul className="flex flex-col divide-y divide-white/10">
+                {NAV_ITEMS.map((item) => {
+                   // Handle Services Dropdown for Mobile
+                   if (item.label === 'Services') {
+                     return (
+                       <li key={item.label} className="py-0.5">
+                         <button
+                           type="button"
+                           onClick={() => setMobileServicesExpanded(!mobileServicesExpanded)}
+                           className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
+                             isServicesActive || mobileServicesExpanded
+                               ? 'text-secondary font-semibold bg-white/[0.04]'
+                               : 'text-gray-100 hover:bg-white/5 hover:text-white'
+                           }`}
+                           aria-expanded={mobileServicesExpanded}
+                         >
+                           <span>{item.label}</span>
+                           <ChevronDown size={16} className={`transition-transform duration-200 ${mobileServicesExpanded ? 'rotate-180 text-secondary' : 'text-gray-400'}`} />
+                         </button>
 
-                       {/* Mobile Submenu */}
-                       <div className={`overflow-hidden transition-[max-height,opacity] duration-200 ease-out ${
-                         mobileServicesExpanded ? 'max-h-96 opacity-100 pt-1 pb-2' : 'max-h-0 opacity-0'
-                       }`}>
-                         <div className="bg-black/25 rounded-lg border border-white/5 divide-y divide-white/5">
-                           <Link 
-                             to="/#services"
-                             className="flex items-center justify-between min-h-[42px] px-3.5 py-2 text-[13px] font-semibold text-secondary hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-                             onClick={closeMenu}
-                           >
-                             <span>All Services</span>
-                             <ArrowRight size={13} className="text-secondary/80 shrink-0" />
-                           </Link>
-                           {SERVICE_CATEGORIES.map(category => (
-                             <Link 
-                               key={category.id}
-                               to={`/services/${category.id}`}
-                               className="flex items-center gap-2.5 min-h-[42px] px-3.5 py-2 text-[13px] text-gray-300 hover:text-white hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-                               onClick={closeMenu}
-                             >
-                               <category.icon size={15} className="text-primary shrink-0" />
-                               <span className="truncate">{category.title}</span>
-                             </Link>
-                           ))}
+                         {/* Mobile Submenu */}
+                         <div
+                           className={`grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                             mobileServicesExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                           }`}
+                         >
+                           <div className="min-h-0 overflow-hidden">
+                             <div className="pt-1 pb-2">
+                               <div className="bg-black/25 rounded-lg border border-white/5 divide-y divide-white/5">
+                                 <Link 
+                                   to="/#services"
+                                   className="flex items-center justify-between min-h-[42px] px-3.5 py-2 text-[13px] font-semibold text-secondary hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                                   onClick={closeMenu}
+                                 >
+                                   <span>All Services</span>
+                                   <ArrowRight size={13} className="text-secondary/80 shrink-0" />
+                                 </Link>
+                                 {SERVICE_CATEGORIES.map(category => (
+                                   <Link 
+                                     key={category.id}
+                                     to={`/services/${category.id}`}
+                                     className="flex items-center gap-2.5 min-h-[42px] px-3.5 py-2 text-[13px] text-gray-300 hover:text-white hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                                     onClick={closeMenu}
+                                   >
+                                     <category.icon size={15} className="text-primary shrink-0" />
+                                     <span className="truncate">{category.title}</span>
+                                   </Link>
+                                 ))}
+                               </div>
+                             </div>
+                           </div>
                          </div>
-                       </div>
-                     </li>
-                   );
-                 }
+                       </li>
+                     );
+                   }
 
-                 const sectionId = item.href.substring(2);
-                 const isActive = isHomePage && (activeSection === sectionId);
-                 return (
-                  <li key={item.label} className="py-0.5">
-                    <Link 
-                      to={item.href} 
-                      className={`min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
-                        isActive 
-                          ? 'text-secondary font-semibold bg-white/[0.04]' 
-                          : 'text-gray-100 hover:bg-white/5 hover:text-white'
-                      }`}
-                      onClick={closeMenu}
-                    >
-                      <span>{item.label}</span>
-                      {isActive && <ChevronRight size={15} className="text-secondary shrink-0" />}
-                    </Link>
-                  </li>
-                );
-              })}
-              <li className="pt-3 pb-1.5">
-                <Link 
-                  to="/contact" 
-                  className="group flex items-center justify-center gap-2 w-full text-center bg-secondary text-dark px-5 py-3 rounded-xl font-bold text-sm uppercase tracking-wider hover:bg-white hover:text-dark transition-colors duration-200 shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  onClick={closeMenu}
-                >
-                  <span>Contact Us</span>
-                  <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
-              </li>
-            </ul>
-          </nav>
+                   const sectionId = item.href.substring(2);
+                   const isActive = isHomePage && (activeSection === sectionId);
+                   return (
+                    <li key={item.label} className="py-0.5">
+                      <Link 
+                        to={item.href} 
+                        className={`min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
+                          isActive 
+                            ? 'text-secondary font-semibold bg-white/[0.04]' 
+                            : 'text-gray-100 hover:bg-white/5 hover:text-white'
+                        }`}
+                        onClick={closeMenu}
+                      >
+                        <span>{item.label}</span>
+                        {isActive && <ChevronRight size={15} className="text-secondary shrink-0" />}
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li className="pt-3 pb-1.5">
+                  <Link 
+                    to="/contact" 
+                    className="group flex items-center justify-center gap-2 w-full text-center bg-secondary text-dark px-5 py-3 rounded-xl font-bold text-sm uppercase tracking-wider hover:bg-white hover:text-dark transition-colors duration-200 shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    onClick={closeMenu}
+                  >
+                    <span>Contact Us</span>
+                    <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          </div>
         </div>
       </header>
     </>
