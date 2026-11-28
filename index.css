@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #539BD4;
+  --color-primaryDark: #164e87;
+  --color-secondary: #FCBE21;
+  --color-secondaryLight: #FEF0C7;
+  --color-accent: #cbd5e1;
+  --color-dark: #1e293b;
+  --color-light: #F8FAFC;
+  --color-text: #334155;
+  --color-textLight: #475569;
+  --color-white: #ffffff;
+
+  --font-sans: "Open Sans", sans-serif;
+  --font-heading: "Montserrat", sans-serif;
+
+  --background-image-hero-pattern: linear-gradient(rgba(30, 41, 59, 0.7), rgba(30, 41, 59, 0.7)), url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+
+  --animate-slide-in: slideIn 0.3s ease-out;
+  --animate-bounce-slow: bounce 2s infinite;
+
+  @keyframes slideIn {
+    0% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  /* Prevent font scaling in landscape while allowing user zoom */
+  html {
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Preserve v3 default border color compatibility */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
